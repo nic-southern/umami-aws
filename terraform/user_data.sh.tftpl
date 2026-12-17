@@ -1,0 +1,36 @@
+#!/bin/bash
+# First-boot setup for the Umami host. Rendered by Terraform; holds no secrets.
+set -euxo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+# 2 GB swap so image pulls and Next.js builds don't hit the OOM killer.
+if [ ! -f /swapfile ]; then
+  fallocate -l 2G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+apt-get update
+apt-get -y upgrade
+apt-get install -y docker.io docker-compose-v2 git unattended-upgrades
+systemctl enable --now docker
+usermod -aG docker ubuntu
+
+# Security updates install themselves; reboot at 10:00 UTC if one needs it.
+cat > /etc/apt/apt.conf.d/52umami-unattended <<'CONF'
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "10:00";
+CONF
+systemctl enable --now unattended-upgrades
+
+if [ ! -d /opt/umami/.git ]; then
+  git clone --branch "${repo_ref}" "${repo_url}" /opt/umami
+fi
+chown -R ubuntu:ubuntu /opt/umami
+
+install -m 0644 /opt/umami/systemd/umami-backup.service /etc/systemd/system/
+install -m 0644 /opt/umami/systemd/umami-backup.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable umami-backup.timer

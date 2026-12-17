@@ -1,0 +1,24 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$UMAMI_DOMAIN} {
+	encode zstd gzip
+
+	# Only allowlisted IPs can reach the login page and auth API.
+	# The tracker (/script.js, /api/send, /api/batch) and share links stay public.
+	@auth_blocked {
+		path /login /login/* /api/auth/*
+		not remote_ip {$ADMIN_ALLOWED_IPS}
+	}
+	respond @auth_blocked 404
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	reverse_proxy umami:3000
+}

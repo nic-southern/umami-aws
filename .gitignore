@@ -1,0 +1,15 @@
+# Secrets
+.env
+*.tfvars
+!*.tfvars.example
+backend.tf
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+.terraform.tfstate.lock.info
+
+# Local backups
+*.dump
