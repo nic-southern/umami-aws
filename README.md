@@ -2,7 +2,7 @@
 
 Self-hosted [Umami](https://umami.is) analytics on a single AWS Lightsail instance, managed with Terraform.
 
-- **Infra (Terraform):** Lightsail 2 GB instance (Ubuntu 24.04), static IP, firewall, daily Lightsail snapshots, a private S3 bucket for database dumps and a write-only IAM key for the server.
+- **Infra (Terraform):** Lightsail 2 GB instance (Ubuntu 24.04), static IP, firewall, Cloudflare A/AAAA records, daily Lightsail snapshots, a private S3 bucket for database dumps and a write-only IAM key for the server.
 - **App (Docker Compose):** Umami, Postgres 15 and Caddy, which gets the TLS certificate from Let's Encrypt.
 - **Backups:** a systemd timer runs `pg_dump` nightly and streams it to S3. Dumps expire after 30 days.
 
@@ -11,7 +11,7 @@ Expected cost is about $12 a month for the instance, plus cents for snapshots an
 ## Layout
 
 ```
-terraform/            Lightsail instance, static IP, ports, S3 bucket, backup IAM user
+terraform/            Lightsail instance, static IP, ports, Cloudflare DNS, S3 bucket, backup IAM user
 docker-compose.yml    caddy + umami + db
 Caddyfile             TLS, security headers, login IP allowlist
 scripts/backup.sh     pg_dump -> S3
@@ -24,8 +24,9 @@ systemd/              nightly backup timer
 
 ```sh
 cd terraform
-cp terraform.tfvars.example terraform.tfvars   # your SSH key and IP
+cp terraform.tfvars.example terraform.tfvars   # hostname, zone, SSH key and IP
 cp backend.tf.example backend.tf               # optional, recommended: remote state
+export CLOUDFLARE_API_TOKEN=...                # Zone:Read + DNS:Edit on the zone
 terraform init
 terraform apply
 ```
@@ -36,7 +37,7 @@ First boot installs Docker, turns on unattended security upgrades, adds 2 GB of 
 
 ## 2. DNS
 
-Create an `A` record for your stats hostname (e.g. `stats.example.com`) pointing at `terraform output public_ipv4`, and an `AAAA` record for `public_ipv6`. If you use Cloudflare, leave the record **DNS only** (grey cloud) so Caddy can get its certificate and see real client IPs.
+Terraform creates `A` and `AAAA` records for `hostname` in the Cloudflare zone. They are **DNS only** (grey cloud) so Caddy can get its certificate and see real client IPs. Don't switch them to proxied, or the login allowlist will see Cloudflare's IPs instead of yours.
 
 ## 3. Configure and start
 

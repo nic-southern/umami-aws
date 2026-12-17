@@ -7,7 +7,7 @@ variable "name" {
 variable "region" {
   description = "AWS region for the instance and backup bucket."
   type        = string
-  default     = "us-east-1"
+  default     = "us-east-2"
 }
 
 variable "availability_zone" {
@@ -72,4 +72,14 @@ variable "backup_retention_days" {
   description = "Days to keep database dumps in S3."
   type        = number
   default     = 30
+}
+
+variable "hostname" {
+  description = "Public hostname for Umami, e.g. s.example.com."
+  type        = string
+}
+
+variable "cloudflare_zone" {
+  description = "Cloudflare zone (apex domain) that holds the hostname, e.g. example.com."
+  type        = string
 }
