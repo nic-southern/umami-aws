@@ -9,6 +9,8 @@ backend.tf
 *.tfstate
 *.tfstate.*
 crash.log
+tfplan
+*.tfplan
 .terraform.tfstate.lock.info
 
 # Local backups
