@@ -1,0 +1,11 @@
+# The state holds the backup user's secret key, so keep it in a private,
+# encrypted backend. Copy to backend.tf (gitignored) and fill in.
+terraform {
+  backend "s3" {
+    bucket       = "your-terraform-state-bucket"
+    key          = "umami/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
