@@ -8,7 +8,6 @@ services:
       - "443:443/udp"
     environment:
       UMAMI_DOMAIN: ${UMAMI_DOMAIN:?Set UMAMI_DOMAIN in .env}
-      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
       ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:?Set ADMIN_ALLOWED_IPS in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro

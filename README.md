@@ -43,7 +43,7 @@ Terraform creates `A` and `AAAA` records for `hostname` in the Cloudflare zone. 
 
 ```sh
 cp .env.example .env
-# fill in: domain, email, three secrets (openssl rand -hex 32),
+# fill in: domain, three secrets (openssl rand -hex 32),
 # ADMIN_ALLOWED_IPS and the backup values from `terraform output`
 terraform -chdir=terraform output -raw backup_secret_access_key
 
