@@ -1,7 +1,3 @@
-{
-	email {$ACME_EMAIL}
-}
-
 {$UMAMI_DOMAIN} {
 	encode zstd gzip
 

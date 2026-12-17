@@ -33,4 +33,4 @@ chown -R ubuntu:ubuntu /opt/umami
 install -m 0644 /opt/umami/systemd/umami-backup.service /etc/systemd/system/
 install -m 0644 /opt/umami/systemd/umami-backup.timer /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable umami-backup.timer
+systemctl enable --now umami-backup.timer

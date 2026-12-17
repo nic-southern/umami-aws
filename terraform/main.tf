@@ -21,10 +21,20 @@ resource "aws_lightsail_instance" "this" {
 
   # Bootstraps Docker and clones this repo. Holds no secrets: user data is
   # visible in the console, so .env is copied over SSH afterwards.
-  user_data = templatefile("${path.module}/user_data.sh.tftpl", {
-    repo_url = var.repo_url
-    repo_ref = var.repo_ref
-  })
+  #
+  # Lightsail prepends its own /bin/sh lines to user data, so the template's
+  # #!/bin/bash shebang is ignored and dash chokes on `set -o pipefail`.
+  # Write the script to disk and run it with bash explicitly.
+  user_data = join("\n", [
+    "cat > /usr/local/sbin/umami-bootstrap.sh <<'UMAMI_BOOTSTRAP_EOF'",
+    templatefile("${path.module}/user_data.sh.tftpl", {
+      repo_url = var.repo_url
+      repo_ref = var.repo_ref
+    }),
+    "UMAMI_BOOTSTRAP_EOF",
+    "exec bash /usr/local/sbin/umami-bootstrap.sh",
+    "",
+  ])
 
   dynamic "add_on" {
     for_each = var.enable_auto_snapshots ? [1] : []

@@ -43,7 +43,7 @@ Terraform creates `A` and `AAAA` records for `hostname` in the Cloudflare zone. 
 
 ```sh
 cp .env.example .env
-# fill in: domain, email, three secrets (openssl rand -hex 32),
+# fill in: domain, three secrets (openssl rand -hex 32),
 # ADMIN_ALLOWED_IPS and the backup values from `terraform output`
 terraform -chdir=terraform output -raw backup_secret_access_key
 
@@ -77,7 +77,7 @@ SSH is only open to `ssh_allowed_cidrs` in Terraform.
 ## Upgrades
 
 - **OS:** security updates install automatically and reboot at 10:00 UTC when needed.
-- **Umami:** set `UMAMI_VERSION` in `.env` to a release tag, then `docker compose pull && docker compose up -d`. Database migrations run on start. Take a backup first.
+- **Umami:** set `UMAMI_VERSION` in `.env` to a release version without the "v" (e.g. `3.5.1`), then `docker compose pull && docker compose up -d`. Database migrations run on start. Take a backup first.
 - **Postgres major version:** dump, stop, remove the `umami-db-data` volume, bump the image, start and restore.
 
 ## Backups and restore
