@@ -6,6 +6,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 5.0"
+    }
   }
 }
 
@@ -19,3 +23,7 @@ provider "aws" {
     }
   }
 }
+
+# Reads CLOUDFLARE_API_TOKEN from the environment. The token needs
+# Zone:Read and DNS:Edit on the zone.
+provider "cloudflare" {}

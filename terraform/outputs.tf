@@ -1,10 +1,15 @@
+output "url" {
+  description = "Umami URL."
+  value       = "https://${var.hostname}"
+}
+
 output "public_ipv4" {
-  description = "Static IPv4 address. Point an A record for your Umami hostname here."
+  description = "Static IPv4 address (the A record points here)."
   value       = aws_lightsail_static_ip.this.ip_address
 }
 
 output "public_ipv6" {
-  description = "IPv6 address. Point an AAAA record here."
+  description = "IPv6 address (the AAAA record points here)."
   value       = try(aws_lightsail_instance.this.ipv6_addresses[0], null)
 }
 
